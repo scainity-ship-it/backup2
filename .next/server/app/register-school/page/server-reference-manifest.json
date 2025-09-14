@@ -1,0 +1,38 @@
+{
+  "node": {
+    "4049bc465d37769951be0c0e143155f8bc73b4cb0d": {
+      "workers": {
+        "app/register-school/page": {
+          "moduleId": "[project]/.next-internal/server/app/register-school/page/actions.js { ACTIONS_MODULE0 => \"[project]/src/ai/flows/ai-chatbot-assistant.ts [app-rsc] (ecmascript)\", ACTIONS_MODULE1 => \"[project]/src/ai/flows/tts-flow.ts [app-rsc] (ecmascript)\", ACTIONS_MODULE2 => \"[project]/src/ai/flows/improve-prompt-flow.ts [app-rsc] (ecmascript)\" } [app-rsc] (server actions loader, ecmascript)",
+          "async": false
+        }
+      },
+      "layer": {
+        "app/register-school/page": "action-browser"
+      }
+    },
+    "40f3f486af62b131e72af8e27bd026a179a830857b": {
+      "workers": {
+        "app/register-school/page": {
+          "moduleId": "[project]/.next-internal/server/app/register-school/page/actions.js { ACTIONS_MODULE0 => \"[project]/src/ai/flows/ai-chatbot-assistant.ts [app-rsc] (ecmascript)\", ACTIONS_MODULE1 => \"[project]/src/ai/flows/tts-flow.ts [app-rsc] (ecmascript)\", ACTIONS_MODULE2 => \"[project]/src/ai/flows/improve-prompt-flow.ts [app-rsc] (ecmascript)\" } [app-rsc] (server actions loader, ecmascript)",
+          "async": false
+        }
+      },
+      "layer": {
+        "app/register-school/page": "action-browser"
+      }
+    },
+    "40bffe0800e1bab80f26bd4aef866d22b7975064f5": {
+      "workers": {
+        "app/register-school/page": {
+          "moduleId": "[project]/.next-internal/server/app/register-school/page/actions.js { ACTIONS_MODULE0 => \"[project]/src/ai/flows/ai-chatbot-assistant.ts [app-rsc] (ecmascript)\", ACTIONS_MODULE1 => \"[project]/src/ai/flows/tts-flow.ts [app-rsc] (ecmascript)\", ACTIONS_MODULE2 => \"[project]/src/ai/flows/improve-prompt-flow.ts [app-rsc] (ecmascript)\" } [app-rsc] (server actions loader, ecmascript)",
+          "async": false
+        }
+      },
+      "layer": {
+        "app/register-school/page": "action-browser"
+      }
+    }
+  },
+  "edge": {}
+}
