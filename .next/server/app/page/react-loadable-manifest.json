@@ -2,16 +2,16 @@
   "[project]/src/components/ai-chatbot.tsx [app-client] (ecmascript, next/dynamic entry)": {
     "id": "[project]/src/components/ai-chatbot.tsx [app-client] (ecmascript, next/dynamic entry)",
     "files": [
-      "static/chunks/src_297d70b0._.js",
+      "static/chunks/src_31ac15e9._.js",
       "static/chunks/node_modules_8e7f7bbf._.js",
-      "static/chunks/src_components_ai-chatbot_tsx_923950e4._.js"
+      "static/chunks/src_components_ai-chatbot_tsx_8153adfb._.js"
     ]
   },
   "[project]/src/components/theme-toggle-button.tsx [app-client] (ecmascript, next/dynamic entry)": {
     "id": "[project]/src/components/theme-toggle-button.tsx [app-client] (ecmascript, next/dynamic entry)",
     "files": [
       "static/chunks/_b9add321._.js",
-      "static/chunks/src_components_theme-toggle-button_tsx_064855ae._.js"
+      "static/chunks/src_components_theme-toggle-button_tsx_cc6a66f2._.js"
     ]
   }
 }

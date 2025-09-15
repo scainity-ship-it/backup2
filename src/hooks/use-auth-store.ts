@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
-import { collection, getDocs, query, where } from "firebase/firestore";
+import { collection, getDocs, query, where, collectionGroup, getDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 
 const REMEMBER_ME_KEY = 'scaiapp-remember-me';
@@ -27,52 +27,59 @@ type AuthState = {
   _setAuthState: (state: Partial<AuthState>) => void; // Internal method for sync
 };
 
-const findUserInAllSchools = async (role: string, username: string, password?: string) => {
-  const schoolsSnapshot = await getDocs(collection(db, "Schools"));
-  if (schoolsSnapshot.empty) {
-    throw new Error("No schools configured in the database.");
+const findUserWithCollectionGroup = async (role: string, username: string, password?: string) => {
+  // This is a collection group query. It efficiently searches ALL collections named 'Users'.
+  const usersCollectionGroup = collectionGroup(db, 'Users');
+
+  const queryConstraints = [
+    where("username", "==", username),
+    where("role", "==", role)
+  ];
+
+  if (password) {
+    queryConstraints.push(where("password", "==", password));
   }
 
-  for (const schoolDoc of schoolsSnapshot.docs) {
-    const schoolId = schoolDoc.id;
-    const schoolData = schoolDoc.data();
-    const usersRef = collection(db, `Schools/${schoolId}/Users`);
-    
-    const queryConstraints = [
-      where("username", "==", username),
-      where("role", "==", role)
-    ];
+  const q = query(usersCollectionGroup, ...queryConstraints);
+  const userQuerySnapshot = await getDocs(q);
 
-    // Only add the password constraint if it's provided
-    if (password) {
-      queryConstraints.push(where("password", "==", password));
-    }
-    
-    const q = query(usersRef, ...queryConstraints);
-    const userQuerySnapshot = await getDocs(q);
-
-    if (!userQuerySnapshot.empty) {
-      const userDoc = userQuerySnapshot.docs[0];
-      const userData = userDoc.data();
-      return {
-        isLoggedIn: true,
-        role: userData.role,
-        username: userData.username,
-        name: userData.name || "User",
-        schoolId,
-        schoolName: schoolData.name || "Your Institution",
-        userId: userData.customId || userDoc.id,
-      };
-    }
+  if (userQuerySnapshot.empty) {
+    return null; // No user found
   }
-  return null;
+
+  const userDoc = userQuerySnapshot.docs[0];
+  const userData = userDoc.data();
+  
+  // The user's school is the parent of the user document's collection
+  const schoolRef = userDoc.ref.parent.parent;
+  
+  if (!schoolRef) {
+      throw new Error("User document is not located within a valid school structure.");
+  }
+  
+  const schoolDoc = await getDoc(schoolRef);
+  
+  if (!schoolDoc.exists()) {
+      throw new Error("Could not find the school associated with this user.");
+  }
+
+  const schoolData = schoolDoc.data();
+
+  return {
+    isLoggedIn: true,
+    role: userData.role,
+    username: userData.username,
+    name: userData.name || "User",
+    schoolId: schoolDoc.id,
+    schoolName: schoolData.name || "Your Institution",
+    userId: userData.customId || userDoc.id,
+  };
 };
 
 // This function broadcasts auth state changes to other tabs
 const broadcastAuthState = (state: Partial<AuthState>) => {
     try {
       localStorage.setItem(SESSION_SYNC_KEY, JSON.stringify(state));
-      // Immediately remove to use localStorage as a broadcast channel only
       localStorage.removeItem(SESSION_SYNC_KEY); 
     } catch (e) {
       console.error("Could not write to localStorage for session sync", e);
@@ -95,7 +102,8 @@ export const useAuthStore = create<AuthState>()(
       ...logoutState,
       
       login: async ({ role, username, password, rememberMe }) => {
-        const userState = await findUserInAllSchools(role, username, password);
+        // Use the new, efficient query function
+        const userState = await findUserWithCollectionGroup(role, username, password);
         
         if (userState) {
           set(userState);
@@ -122,7 +130,8 @@ export const useAuthStore = create<AuthState>()(
           try {
             const { role, username, password } = JSON.parse(rememberedCredentials);
             if (role && username && password) {
-              const userState = await findUserInAllSchools(role, username, password);
+              // Use the new, efficient query function for auto-login as well
+              const userState = await findUserWithCollectionGroup(role, username, password);
               if (userState) {
                 set(userState);
                 broadcastAuthState(userState);
@@ -138,16 +147,14 @@ export const useAuthStore = create<AuthState>()(
         return false;
       },
 
-      // Internal function to sync state from other tabs
       _setAuthState: (state) => {
         set(state);
       }
     }),
     {
       name: 'auth-storage',
-      storage: createJSONStorage(() => sessionStorage), // Use sessionStorage for session-only state
+      storage: createJSONStorage(() => sessionStorage),
       onRehydrateStorage: () => (state) => {
-        // After rehydrating from sessionStorage, set up a listener for cross-tab events
         const handleStorageChange = (event: StorageEvent) => {
             if (event.key === SESSION_SYNC_KEY && event.newValue) {
                 try {
